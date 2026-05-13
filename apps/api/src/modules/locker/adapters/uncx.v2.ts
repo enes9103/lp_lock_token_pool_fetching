@@ -29,9 +29,21 @@ const base: LockerAdapter = {
 
 export const uncxV2Adapter = createGetLocksForTokenAdapter(base, (chainId) => {
   const profileByChain = {
-    "56": { countFunctionName: "getNumLocksForToken" as const, allowCountOnlyOnListError: true },
-    "1": { countFunctionName: "getNumLocksForToken" as const, allowCountOnlyOnListError: true },
-    "8453": { countFunctionName: "getNumLocksForToken" as const, allowCountOnlyOnListError: true }
+    "56": {
+      countFunctionName: "getNumLocksForToken" as const,
+      allowCountOnlyOnListError: true,
+      readStrategy: "tokenLocksByIndex" as const
+    },
+    "1": {
+      countFunctionName: "getNumLocksForToken" as const,
+      allowCountOnlyOnListError: true,
+      readStrategy: "tokenLocksByIndex" as const
+    },
+    "8453": {
+      countFunctionName: "getNumLocksForToken" as const,
+      allowCountOnlyOnListError: true,
+      readStrategy: "tokenLocksByIndex" as const
+    }
   } as const;
   return profileByChain[chainId];
 });

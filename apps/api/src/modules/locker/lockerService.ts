@@ -157,7 +157,11 @@ export const getPoolLockSnapshot = async (chainId: string, poolId: string) => {
   const result = await syncPoolLocks({ chainId, poolId: poolId as `0x${string}` });
 
   return result.providers
-    .filter((p) => p.ok && p.totalLocks && BigInt(p.totalLocks) > 0n)
+    .filter((p) => {
+      if (!p.ok || !p.totalLocks || BigInt(p.totalLocks) === 0n) return false;
+      if (!p.locks?.length) return false;
+      return p.locks.some((lock) => BigInt(lock.amount) > 0n);
+    })
     .map((p) => ({
       providerId: p.providerId,
       providerName: p.providerName,

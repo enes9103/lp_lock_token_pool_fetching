@@ -58,6 +58,7 @@ type GetLocksForTokenProfile = {
   listFunctionName?: "getLocksForToken";
   supportsPoolDiscovery?: boolean;
   allowCountOnlyOnListError?: boolean;
+  readStrategy?: "rangeCall" | "tokenLocksByIndex";
 };
 
 type ProfileResolver = GetLocksForTokenProfile | ((chainId: ChainId) => GetLocksForTokenProfile);
@@ -117,6 +118,7 @@ export const createGetLocksForTokenAdapter = (
     const resolvedProfile = typeof profile === "function" ? profile(chainId) : profile;
     const countFunctionName = resolvedProfile.countFunctionName ?? "getNumLocksForToken";
     const listFunctionName = resolvedProfile.listFunctionName ?? "getLocksForToken";
+    const readStrategy = resolvedProfile.readStrategy ?? "rangeCall";
     const locker = adapter.getLockerAddress(chainId);
 
     const totalLocks = (await client.readContract({
@@ -147,19 +149,68 @@ export const createGetLocksForTokenAdapter = (
     }[] = [];
 
     try {
-      rawLocks = (await client.readContract({
-        address: locker,
-        abi: getLocksForTokenAbi,
-        functionName: listFunctionName,
-        args: [poolId, 0n, end]
-      })) as readonly {
-        lockDate: bigint;
-        amount: bigint;
-        initialAmount: bigint;
-        unlockDate: bigint;
-        lockID: bigint;
-        owner: `0x${string}`;
-      }[];
+      if (readStrategy === "tokenLocksByIndex") {
+        const tokenLocksGetterAbi = [
+          {
+            type: "function",
+            name: "tokenLocks",
+            stateMutability: "view",
+            inputs: [
+              { name: "", type: "address" },
+              { name: "", type: "uint256" }
+            ],
+            outputs: [
+              { name: "lockDate", type: "uint256" },
+              { name: "amount", type: "uint256" },
+              { name: "initialAmount", type: "uint256" },
+              { name: "unlockDate", type: "uint256" },
+              { name: "lockID", type: "uint256" },
+              { name: "owner", type: "address" }
+            ]
+          }
+        ] as const;
+
+        const list: {
+          lockDate: bigint;
+          amount: bigint;
+          initialAmount: bigint;
+          unlockDate: bigint;
+          lockID: bigint;
+          owner: `0x${string}`;
+        }[] = [];
+        for (let i = 0n; i <= end; i++) {
+          const rowRaw = (await client.readContract({
+            address: locker,
+            abi: tokenLocksGetterAbi,
+            functionName: "tokenLocks",
+            args: [poolId, i]
+          })) as readonly [bigint, bigint, bigint, bigint, bigint, `0x${string}`];
+          const row = {
+            lockDate: rowRaw[0],
+            amount: rowRaw[1],
+            initialAmount: rowRaw[2],
+            unlockDate: rowRaw[3],
+            lockID: rowRaw[4],
+            owner: rowRaw[5]
+          };
+          list.push(row);
+        }
+        rawLocks = list;
+      } else {
+        rawLocks = (await client.readContract({
+          address: locker,
+          abi: getLocksForTokenAbi,
+          functionName: listFunctionName,
+          args: [poolId, 0n, end]
+        })) as readonly {
+          lockDate: bigint;
+          amount: bigint;
+          initialAmount: bigint;
+          unlockDate: bigint;
+          lockID: bigint;
+          owner: `0x${string}`;
+        }[];
+      }
     } catch (error) {
       if (!resolvedProfile.allowCountOnlyOnListError) {
         throw error;
