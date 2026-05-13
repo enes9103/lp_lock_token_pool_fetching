@@ -8,8 +8,12 @@ import { stubAdapters } from "./stubs.js";
 const implementedAdapters: LockerAdapter[] = [pinksaleV2Adapter, pinksaleV1Adapter, uncxV31Adapter, uncxV2Adapter];
 const adapters: LockerAdapter[] = [...implementedAdapters, ...stubAdapters];
 
-export const getAdaptersForChain = (chainId: string, protocol?: LockerProtocol) =>
-  adapters
+type AdapterQueryOptions = {
+  includeStubs?: boolean;
+};
+
+export const getAdaptersForChain = (chainId: string, protocol?: LockerProtocol, options: AdapterQueryOptions = {}) =>
+  (options.includeStubs ? adapters : implementedAdapters)
     .filter((adapter) => adapter.supports(chainId))
     .filter((adapter) => (protocol ? adapter.meta.protocol === protocol : true))
     .sort((a, b) => a.meta.priority - b.meta.priority);

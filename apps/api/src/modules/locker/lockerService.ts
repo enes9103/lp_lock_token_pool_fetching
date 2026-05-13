@@ -32,7 +32,7 @@ const toProviderReadError = (
 };
 
 export const syncPoolLocks = async (input: SyncInput): Promise<SyncResult> => {
-  const adapters = getAdaptersForChain(input.chainId, input.protocol);
+  const adapters = getAdaptersForChain(input.chainId, input.protocol, { includeStubs: false });
   if (!adapters.length) {
     throw new Error(`No supported locker adapter found for chainId=${input.chainId}`);
   }
