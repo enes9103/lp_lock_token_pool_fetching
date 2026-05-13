@@ -1,11 +1,18 @@
 import { LockerAdapter, LockerProtocol } from "../core/types.js";
 import { pinksaleV2Adapter } from "./pinksale.v2.js";
 import { pinksaleV1Adapter } from "./pinksale.v1.js";
+import { teamFinanceV1Adapter } from "./teamfinance.v1.js";
 import { uncxV31Adapter } from "./uncx.v31.js";
 import { uncxV2Adapter } from "./uncx.v2.js";
 import { stubAdapters } from "./stubs.js";
 
-const implementedAdapters: LockerAdapter[] = [pinksaleV2Adapter, pinksaleV1Adapter, uncxV31Adapter, uncxV2Adapter];
+const implementedAdapters: LockerAdapter[] = [
+  pinksaleV2Adapter,
+  pinksaleV1Adapter,
+  uncxV31Adapter,
+  uncxV2Adapter,
+  teamFinanceV1Adapter
+];
 const adapters: LockerAdapter[] = [...implementedAdapters, ...stubAdapters];
 
 type AdapterQueryOptions = {

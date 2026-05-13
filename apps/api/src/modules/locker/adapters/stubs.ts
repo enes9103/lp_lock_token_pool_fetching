@@ -40,7 +40,6 @@ export const stubAdapters: LockerAdapter[] = [
   createStub("dxlock", "DxLock", "DxLock", ["1", "56", "8453"], 103),
   createStub("daolock", "DaoLock", "DaoLock", ["56"], 104),
   createStub("floki", "Floki", "Floki", ["1", "56"], 105),
-  createStub("teamfinance", "TeamFinance", "TeamFinance", ["1", "56", "8453"], 106),
   createStub("maplelocker", "MapleLocker", "MapleLocker", ["56"], 107),
   createStub("deeplock", "DeepLock", "DeepLock", ["56"], 108),
   createStub("mofo", "MOFO", "MOFO", ["56"], 109),
