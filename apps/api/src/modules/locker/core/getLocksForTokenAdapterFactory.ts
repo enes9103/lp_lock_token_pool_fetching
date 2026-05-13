@@ -57,6 +57,7 @@ type GetLocksForTokenProfile = {
   countFunctionName?: "getNumLocksForToken" | "totalLockCountForToken";
   listFunctionName?: "getLocksForToken";
   supportsPoolDiscovery?: boolean;
+  allowCountOnlyOnListError?: boolean;
 };
 
 type ProfileResolver = GetLocksForTokenProfile | ((chainId: ChainId) => GetLocksForTokenProfile);
@@ -136,19 +137,39 @@ export const createGetLocksForTokenAdapter = (
     const fetchCount = totalLocks > BigInt(pageSize) ? BigInt(pageSize) : totalLocks;
     const end = fetchCount - 1n;
 
-    const rawLocks = (await client.readContract({
-      address: locker,
-      abi: getLocksForTokenAbi,
-      functionName: listFunctionName,
-      args: [poolId, 0n, end]
-    })) as readonly {
+    let rawLocks: readonly {
       lockDate: bigint;
       amount: bigint;
       initialAmount: bigint;
       unlockDate: bigint;
       lockID: bigint;
       owner: `0x${string}`;
-    }[];
+    }[] = [];
+
+    try {
+      rawLocks = (await client.readContract({
+        address: locker,
+        abi: getLocksForTokenAbi,
+        functionName: listFunctionName,
+        args: [poolId, 0n, end]
+      })) as readonly {
+        lockDate: bigint;
+        amount: bigint;
+        initialAmount: bigint;
+        unlockDate: bigint;
+        lockID: bigint;
+        owner: `0x${string}`;
+      }[];
+    } catch (error) {
+      if (!resolvedProfile.allowCountOnlyOnListError) {
+        throw error;
+      }
+      return {
+        totalLocks,
+        range: { start: 0n, end },
+        locks: []
+      };
+    }
 
     return {
       totalLocks,
