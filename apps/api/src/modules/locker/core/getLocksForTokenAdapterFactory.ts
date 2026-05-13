@@ -1,0 +1,105 @@
+import { LockerAdapter } from "./types.js";
+import { normalizeGetLocksForToken } from "./normalizers.js";
+import { ChainId } from "./types.js";
+
+const getLocksForTokenAbi = [
+  {
+    type: "function",
+    name: "getNumLocksForToken",
+    stateMutability: "view",
+    inputs: [{ name: "_lpToken", type: "address" }],
+    outputs: [{ name: "", type: "uint256" }]
+  },
+  {
+    type: "function",
+    name: "getLocksForToken",
+    stateMutability: "view",
+    inputs: [
+      { name: "_lpToken", type: "address" },
+      { name: "_start", type: "uint256" },
+      { name: "_end", type: "uint256" }
+    ],
+    outputs: [
+      {
+        name: "",
+        type: "tuple[]",
+        components: [
+          { name: "lockDate", type: "uint256" },
+          { name: "amount", type: "uint256" },
+          { name: "initialAmount", type: "uint256" },
+          { name: "unlockDate", type: "uint256" },
+          { name: "lockID", type: "uint256" },
+          { name: "owner", type: "address" }
+        ]
+      }
+    ]
+  }
+] as const;
+
+type GetLocksForTokenProfile = {
+  countFunctionName?: "getNumLocksForToken" | "totalLockCountForToken";
+  listFunctionName?: "getLocksForToken";
+};
+
+type ProfileResolver = GetLocksForTokenProfile | ((chainId: ChainId) => GetLocksForTokenProfile);
+
+const countAbiByFunction = {
+  getNumLocksForToken: getLocksForTokenAbi[0],
+  totalLockCountForToken: {
+    type: "function",
+    name: "totalLockCountForToken",
+    stateMutability: "view",
+    inputs: [{ name: "_tokenAddress", type: "address" }],
+    outputs: [{ name: "", type: "uint256" }]
+  }
+} as const;
+
+export const createGetLocksForTokenAdapter = (
+  adapter: LockerAdapter,
+  profile: ProfileResolver = {}
+): LockerAdapter => ({
+  ...adapter,
+  readLocks: async ({ client, chainId, poolId, pageSize }) => {
+    const resolvedProfile = typeof profile === "function" ? profile(chainId) : profile;
+    const countFunctionName = resolvedProfile.countFunctionName ?? "getNumLocksForToken";
+    const listFunctionName = resolvedProfile.listFunctionName ?? "getLocksForToken";
+    const locker = adapter.getLockerAddress(chainId);
+
+    const totalLocks = (await client.readContract({
+      address: locker,
+      abi: [countAbiByFunction[countFunctionName]],
+      functionName: countFunctionName,
+      args: [poolId]
+    })) as bigint;
+
+    if (totalLocks === 0n) {
+      return {
+        totalLocks,
+        range: { start: 0n, end: 0n },
+        locks: []
+      };
+    }
+
+    const end = totalLocks > BigInt(pageSize) ? BigInt(pageSize) : totalLocks;
+
+    const rawLocks = (await client.readContract({
+      address: locker,
+      abi: getLocksForTokenAbi,
+      functionName: listFunctionName,
+      args: [poolId, 0n, end]
+    })) as readonly {
+      lockDate: bigint;
+      amount: bigint;
+      initialAmount: bigint;
+      unlockDate: bigint;
+      lockID: bigint;
+      owner: `0x${string}`;
+    }[];
+
+    return {
+      totalLocks,
+      range: { start: 0n, end },
+      locks: normalizeGetLocksForToken(rawLocks)
+    };
+  }
+});

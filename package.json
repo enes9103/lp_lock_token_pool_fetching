@@ -1,0 +1,16 @@
+{
+  "name": "lp-lock-pool-service",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @app/api & npm run dev --workspace @app/web",
+    "dev:api": "npm run dev --workspace @app/api",
+    "dev:web": "npm run dev --workspace @app/web",
+    "build": "npm run build --workspace @app/api && npm run build --workspace @app/web",
+    "lint": "npm run lint --workspace @app/api && npm run lint --workspace @app/web"
+  }
+}

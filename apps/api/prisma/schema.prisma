@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model IndexerCursor {
+  id          String   @id @default(cuid())
+  chainId     String
+  poolId      String
+  locker      String
+  lastBlock   BigInt
+  updatedAt   DateTime @updatedAt
+
+  @@unique([chainId, poolId, locker])
+}
+
+model LockMovement {
+  id          String   @id @default(cuid())
+  chainId     String
+  poolId      String
+  locker      String
+  txHash      String
+  blockNumber BigInt
+  logIndex    Int
+  direction   String
+  amount      String
+  fromAddress String
+  toAddress   String
+  createdAt   DateTime @default(now())
+
+  @@unique([chainId, txHash, logIndex, locker])
+  @@index([chainId, poolId, locker, blockNumber])
+}
