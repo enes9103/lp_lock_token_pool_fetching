@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { env } from "./config/env.js";
 import { healthRoutes } from "./modules/health/healthRoutes.js";
 import { lockerRoutes } from "./modules/locker/lockerRoutes.js";
+import { supportedLockerRoutes } from "./modules/supported-locker/supportedLockerRoutes.js";
 
 export const app = express();
 
@@ -16,6 +17,7 @@ app.use(morgan("dev"));
 
 app.use("/api", healthRoutes);
 app.use("/api", lockerRoutes);
+app.use("/api", supportedLockerRoutes);
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (error instanceof ZodError) {

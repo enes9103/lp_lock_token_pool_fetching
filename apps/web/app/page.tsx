@@ -1,9 +1,9 @@
-import { PoolLockChecker } from "../components/pool-lock-checker";
+import { LockerTabs } from "../components/locker-tabs";
 
 export default function Page() {
   return (
     <main className="container">
-      <PoolLockChecker />
+      <LockerTabs />
     </main>
   );
 }

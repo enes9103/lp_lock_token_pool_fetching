@@ -19,6 +19,30 @@ body {
   padding: 2rem 1rem;
 }
 
+.tabs-shell {
+  width: min(960px, 100%);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.tab {
+  background: #e2e8f0;
+  color: #0f172a;
+  border: 1px solid #94a3b8;
+  border-radius: 999px;
+  padding: 0.6rem 0.9rem;
+}
+
+.tab.active {
+  background: #0369a1;
+  color: #fff;
+  border-color: #0369a1;
+}
+
 .panel {
   width: min(900px, 100%);
   background: rgba(255, 255, 255, 0.88);
@@ -45,6 +69,13 @@ input {
   border: 1px solid #94a3b8;
   border-radius: 10px;
   padding: 0.7rem;
+}
+
+select {
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  padding: 0.7rem;
+  background: #fff;
 }
 
 button {
