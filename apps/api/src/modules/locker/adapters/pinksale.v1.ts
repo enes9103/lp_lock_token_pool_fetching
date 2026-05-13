@@ -27,7 +27,7 @@ const base: LockerAdapter = {
 
 export const pinksaleV1Adapter = createGetLocksForTokenAdapter(base, (chainId) => {
   if (chainId === "56") {
-    return { countFunctionName: "totalLockCountForToken" };
+    return { countFunctionName: "totalLockCountForToken", supportsPoolDiscovery: false };
   }
 
   return {};

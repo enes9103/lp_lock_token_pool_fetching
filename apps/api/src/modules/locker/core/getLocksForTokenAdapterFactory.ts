@@ -36,9 +36,27 @@ const getLocksForTokenAbi = [
   }
 ] as const;
 
+const discoverLockedTokensAbi = [
+  {
+    type: "function",
+    name: "getNumLockedTokens",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256" }]
+  },
+  {
+    type: "function",
+    name: "getLockedTokenAtIndex",
+    stateMutability: "view",
+    inputs: [{ name: "_index", type: "uint256" }],
+    outputs: [{ name: "", type: "address" }]
+  }
+] as const;
+
 type GetLocksForTokenProfile = {
   countFunctionName?: "getNumLocksForToken" | "totalLockCountForToken";
   listFunctionName?: "getLocksForToken";
+  supportsPoolDiscovery?: boolean;
 };
 
 type ProfileResolver = GetLocksForTokenProfile | ((chainId: ChainId) => GetLocksForTokenProfile);
@@ -59,6 +77,41 @@ export const createGetLocksForTokenAdapter = (
   profile: ProfileResolver = {}
 ): LockerAdapter => ({
   ...adapter,
+  discoverPools: async ({ client, chainId, pageSize }) => {
+    const resolvedProfile = typeof profile === "function" ? profile(chainId) : profile;
+    if (resolvedProfile.supportsPoolDiscovery === false) {
+      throw new Error(`pool_discovery_not_supported_for_${adapter.meta.id}_${chainId}`);
+    }
+
+    const locker = adapter.getLockerAddress(chainId);
+    const totalPools = (await client.readContract({
+      address: locker,
+      abi: [discoverLockedTokensAbi[0]],
+      functionName: "getNumLockedTokens"
+    })) as bigint;
+
+    if (totalPools === 0n) {
+      return { totalPools, range: { start: 0n, end: 0n }, pools: [] };
+    }
+
+    const end = totalPools > BigInt(pageSize) ? BigInt(pageSize) : totalPools;
+    const pools: `0x${string}`[] = [];
+    for (let i = 0n; i < end; i++) {
+      const pool = (await client.readContract({
+        address: locker,
+        abi: [discoverLockedTokensAbi[1]],
+        functionName: "getLockedTokenAtIndex",
+        args: [i]
+      })) as `0x${string}`;
+      pools.push(pool);
+    }
+
+    return {
+      totalPools,
+      range: { start: 0n, end },
+      pools
+    };
+  },
   readLocks: async ({ client, chainId, poolId, pageSize }) => {
     const resolvedProfile = typeof profile === "function" ? profile(chainId) : profile;
     const countFunctionName = resolvedProfile.countFunctionName ?? "getNumLocksForToken";
@@ -80,7 +133,8 @@ export const createGetLocksForTokenAdapter = (
       };
     }
 
-    const end = totalLocks > BigInt(pageSize) ? BigInt(pageSize) : totalLocks;
+    const fetchCount = totalLocks > BigInt(pageSize) ? BigInt(pageSize) : totalLocks;
+    const end = fetchCount - 1n;
 
     const rawLocks = (await client.readContract({
       address: locker,

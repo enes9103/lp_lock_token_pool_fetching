@@ -29,6 +29,7 @@ npm run dev
 - `GET /api/health`
 - `GET /api/lockers?chainId=56`
 - `POST /api/indexer/sync`
+- `GET /api/pools/discover?chainId=56&pageSize=50`
 - `GET /api/pools/locks?chainId=56&poolId=0x...`
 
 `POST /api/indexer/sync` body:

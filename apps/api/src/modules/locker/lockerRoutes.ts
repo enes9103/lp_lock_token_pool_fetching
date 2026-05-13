@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { getPoolLockSnapshot, listLockers, syncPoolLocks } from "./lockerService.js";
+import { discoverLockedPools, getPoolLockSnapshot, listLockers, syncPoolLocks } from "./lockerService.js";
 
 export const lockerRoutes = Router();
 
@@ -45,6 +45,22 @@ lockerRoutes.post("/indexer/sync", async (req, res, next) => {
       pageSize: body.pageSize,
       protocol: body.protocol
     });
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+const discoverSchema = z.object({
+  chainId: z.string().min(1),
+  pageSize: z.coerce.number().int().positive().max(200).optional(),
+  protocol: protocolEnum.optional()
+});
+
+lockerRoutes.get("/pools/discover", async (req, res, next) => {
+  try {
+    const query = discoverSchema.parse(req.query);
+    const result = await discoverLockedPools(query);
     res.json(result);
   } catch (error) {
     next(error);

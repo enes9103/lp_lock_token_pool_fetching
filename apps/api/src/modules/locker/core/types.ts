@@ -25,6 +25,12 @@ export type SyncInput = {
   protocol?: LockerProtocol;
 };
 
+export type DiscoverInput = {
+  chainId: string;
+  pageSize?: number;
+  protocol?: LockerProtocol;
+};
+
 export type NormalizedLock = {
   lockId: string;
   owner: string;
@@ -55,6 +61,26 @@ export type SyncResult = {
   providers: ProviderLockRead[];
 };
 
+export type ProviderPoolDiscovery = {
+  providerId: string;
+  providerName: string;
+  chainId: string;
+  locker: `0x${string}`;
+  protocol: LockerProtocol;
+  version: string;
+  implemented: boolean;
+  ok: boolean;
+  totalPools?: string;
+  range?: { start: string; end: string };
+  pools?: `0x${string}`[];
+  error?: string;
+};
+
+export type DiscoverResult = {
+  chainId: string;
+  providers: ProviderPoolDiscovery[];
+};
+
 export type LockerAdapterMeta = {
   id: string;
   providerName: string;
@@ -81,9 +107,24 @@ export type AdapterReadOutput = {
   range: { start: bigint; end: bigint };
 };
 
+export type AdapterDiscoverInput = {
+  client: {
+    readContract: (args: any) => Promise<unknown>;
+  };
+  chainId: ChainId;
+  pageSize: number;
+};
+
+export type AdapterDiscoverOutput = {
+  totalPools: bigint;
+  range: { start: bigint; end: bigint };
+  pools: `0x${string}`[];
+};
+
 export interface LockerAdapter {
   meta: LockerAdapterMeta;
   supports(chainId: string): chainId is ChainId;
   getLockerAddress(chainId: ChainId): `0x${string}`;
   readLocks(input: AdapterReadInput): Promise<AdapterReadOutput>;
+  discoverPools?(input: AdapterDiscoverInput): Promise<AdapterDiscoverOutput>;
 }
