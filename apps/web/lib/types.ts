@@ -43,7 +43,6 @@ export type SupportedLockerProviderOverview = {
   providerName: string;
   protocol: string;
   version: string;
-  implemented: boolean;
   priority: number;
   locker?: string;
   supportsDiscovery: boolean;

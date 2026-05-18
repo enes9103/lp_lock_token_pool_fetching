@@ -9,8 +9,7 @@ const overviewSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v ? v.split(",").map((x) => x.trim()).filter(Boolean) : undefined)),
-  pageSize: z.coerce.number().int().positive().max(200).optional(),
-  includePending: z.coerce.boolean().optional()
+  pageSize: z.coerce.number().int().positive().max(200).optional()
 });
 
 supportedLockerRoutes.get("/supported-lockers/overview", async (req, res, next) => {
@@ -19,8 +18,7 @@ supportedLockerRoutes.get("/supported-lockers/overview", async (req, res, next) 
     const chainIds = query.chainIds as ("56" | "1" | "8453")[] | undefined;
     const result = await getSupportedLockerOverview({
       chainIds,
-      pageSize: query.pageSize,
-      includePending: query.includePending
+      pageSize: query.pageSize
     });
     res.json(result);
   } catch (error) {

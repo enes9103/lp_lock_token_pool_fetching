@@ -3,7 +3,6 @@ import { ChainId, LockerProtocol } from "../locker/types.js";
 export type SupportedLockerOverviewInput = {
   chainIds?: ChainId[];
   pageSize?: number;
-  includePending?: boolean;
 };
 
 export type SupportedLockerProviderOverview = {
@@ -11,7 +10,6 @@ export type SupportedLockerProviderOverview = {
   providerName: string;
   protocol: LockerProtocol;
   version: string;
-  implemented: boolean;
   priority: number;
   locker?: `0x${string}`;
   supportsDiscovery: boolean;

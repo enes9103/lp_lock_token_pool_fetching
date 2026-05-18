@@ -44,11 +44,10 @@ export const fetchLockers = async (chainId?: string) => {
   return (await res.json()) as LockersResponse;
 };
 
-export const fetchSupportedLockerOverview = async (chainId?: string, pageSize = 20, includePending = true) => {
+export const fetchSupportedLockerOverview = async (chainId?: string, pageSize = 20) => {
   const params = new URLSearchParams();
   if (chainId) params.set("chainIds", chainId);
   params.set("pageSize", String(pageSize));
-  params.set("includePending", String(includePending));
 
   const res = await fetch(`${API_BASE_URL}/supported-lockers/overview?${params.toString()}`, { cache: "no-store" });
   if (!res.ok) {

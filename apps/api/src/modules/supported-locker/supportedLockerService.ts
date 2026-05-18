@@ -11,13 +11,10 @@ export const getSupportedLockerOverview = async (
 ): Promise<SupportedLockerOverviewResult> => {
   const chains = input.chainIds?.length ? input.chainIds : DEFAULT_CHAINS;
   const pageSize = input.pageSize ?? DEFAULT_PAGE_SIZE;
-  const includePending = input.includePending ?? true;
 
   const chainRows = await Promise.all(
     chains.map(async (chainId) => {
-      const adapters = getAdaptersForChain(chainId, undefined, { includeStubs: true }).filter(
-        (a) => includePending || a.meta.implemented
-      );
+      const adapters = getAdaptersForChain(chainId);
       let client: ReturnType<typeof getClient> | null = null;
       let rpcConfigured = true;
       try {
@@ -33,15 +30,10 @@ export const getSupportedLockerOverview = async (
             providerName: adapter.meta.providerName,
             protocol: adapter.meta.protocol,
             version: adapter.meta.version,
-            implemented: adapter.meta.implemented,
             priority: adapter.meta.priority,
             locker: adapter.meta.lockerByChain[chainId],
             supportsDiscovery: Boolean(adapter.discoverPools)
           };
-
-          if (!adapter.meta.implemented) {
-            return base;
-          }
 
           if (!client) {
             return {

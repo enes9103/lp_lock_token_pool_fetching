@@ -32,7 +32,7 @@ const toProviderReadError = (
 };
 
 export const syncPoolLocks = async (input: SyncInput): Promise<SyncResult> => {
-  const adapters = getAdaptersForChain(input.chainId, input.protocol, { includeStubs: false });
+  const adapters = getAdaptersForChain(input.chainId, input.protocol);
   if (!adapters.length) {
     throw new Error(`No supported locker adapter found for chainId=${input.chainId}`);
   }
@@ -106,7 +106,7 @@ const toProviderDiscoveryError = (
 };
 
 export const discoverLockedPools = async (input: DiscoverInput): Promise<DiscoverResult> => {
-  const adapters = getAdaptersForChain(input.chainId, input.protocol, { includeStubs: false });
+  const adapters = getAdaptersForChain(input.chainId, input.protocol);
   if (!adapters.length) {
     throw new Error(`No supported locker adapter found for chainId=${input.chainId}`);
   }

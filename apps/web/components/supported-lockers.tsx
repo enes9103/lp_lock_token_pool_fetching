@@ -23,7 +23,7 @@ export function SupportedLockers() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetchSupportedLockerOverview(chainId || undefined, 20, true);
+        const res = await fetchSupportedLockerOverview(chainId || undefined, 20);
         if (!active) return;
         setRows(res.chains);
       } catch (err) {
@@ -79,8 +79,7 @@ export function SupportedLockers() {
                     Provider ID: <code>{provider.providerId}</code>
                   </p>
                   <p>
-                    Status: <code>{provider.implemented ? "implemented" : "pending"}</code> / Discovery:{" "}
-                    <code>{provider.supportsDiscovery ? "supported" : "not_supported"}</code>
+                    Discovery: <code>{provider.supportsDiscovery ? "supported" : "not_supported"}</code>
                   </p>
                   <p>
                     Priority: <code>{provider.priority}</code>
