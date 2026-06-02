@@ -5,7 +5,7 @@ GoPlus API kullanmadan LP lock verisini kendi indexer'imiz ile zincirden ceker.
 ## Stack
 
 - Backend: Node.js + Express + Viem + Prisma + PostgreSQL
-- UI: Next.js
+- Next.js
 
 ## Nasil Calisir
 
