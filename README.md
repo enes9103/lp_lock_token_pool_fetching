@@ -1,6 +1,7 @@
 # LP Lock Token Pool Fetching (Own Indexer)
 
 GoPlus API kullanmadan LP lock verisini kendi indexer'imiz ile zincirden ceker.
+Bu sayede bağımsı bir fetching entegrasyonu sağlanır.
 
 ## Stack
 
