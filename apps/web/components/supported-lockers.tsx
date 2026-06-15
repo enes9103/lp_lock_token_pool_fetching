@@ -47,7 +47,7 @@ export function SupportedLockers() {
       <div className="form">
         <label>
           Chain Filter
-          <select value={chainId} onChange={(e) => setChainId(e.target.value)}>
+          <select value={chainId} onChange={(e) => setChainId(e.target.value)}> // Tokens exm:Ethereum-1
             {CHAIN_OPTIONS.map((opt) => (
               <option key={opt.value || "all"} value={opt.value}>
                 {opt.label}
